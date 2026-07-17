@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TimeBox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">TimeBox</div>
+      <div class="weeknav">
+        <button id="prevWeek" class="btn-util" aria-label="이전 주">‹</button>
+        <button id="today" class="btn-util">오늘</button>
+        <button id="nextWeek" class="btn-util" aria-label="다음 주">›</button>
+        <span id="weekLabel" class="week-label"></span>
+      </div>
+      <div id="saveState" class="save-state"></div>
+    </header>
+
+    <main class="layout">
+      <!-- 왼쪽: 브레인덤프 + 회고 (선택된 날짜 기준) -->
+      <aside class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-eyebrow">브레인덤프</div>
+            <h2 id="panelDate" class="panel-date"></h2>
+          </div>
+        </div>
+
+        <button id="addTask" class="btn-addtask">+ 할 일 추가</button>
+
+        <ul id="taskList" class="task-list"></ul>
+
+        <div class="retro">
+          <div class="panel-eyebrow">회고</div>
+          <textarea
+            id="retro"
+            class="retro-input"
+            placeholder="오늘 하루 회고를 자유롭게 적어보세요…"
+          ></textarea>
+        </div>
+      </aside>
+
+      <!-- 오른쪽: 주간 캘린더 -->
+      <section class="calendar">
+        <div class="cal-scroll">
+          <div class="cal-head" id="calHead"></div>
+          <div class="cal-body" id="calBody">
+            <div class="timegutter" id="timeGutter"></div>
+            <div class="daycols" id="dayCols"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

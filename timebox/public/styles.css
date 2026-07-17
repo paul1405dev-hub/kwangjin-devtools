@@ -1,0 +1,660 @@
+/* TimeBox — DESIGN-notion.md 기반. 따뜻한 페이퍼 캔버스 + 단 하나의 블루 액센트. */
+
+:root {
+  /* colors */
+  --primary: #0075de;
+  --primary-active: #005bab;
+  --secondary: #213183;
+  --on-primary: #ffffff;
+  --canvas: #ffffff;
+  --canvas-soft: #f6f5f4;
+  --surface: #ffffff;
+  --ink: #000000;
+  --ink-secondary: #31302e;
+  --ink-muted: #615d59;
+  --ink-faint: #a39e98;
+  --hairline: #e6e6e6;
+
+  --accent-orange: #dd5b00;
+  --accent-green: #1aae39;
+
+  /* 캘린더 블록 (노션 캘린더식 연두) */
+  --block-bg: #e6f4ea;
+  --block-border: #b9e0c4;
+  --block-time: #5f8a6b;
+  --now: #eb4d3d;
+
+  /* radius */
+  --r-xs: 4px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-full: 9999px;
+
+  /* spacing */
+  --s-xxs: 4px;
+  --s-xs: 8px;
+  --s-sm: 12px;
+  --s-md: 16px;
+  --s-lg: 24px;
+
+  --shadow-1: 0 0.175px 1.041px rgba(0, 0, 0, 0.01),
+    0 0.8px 2.925px rgba(0, 0, 0, 0.02), 0 2.025px 7.847px rgba(0, 0, 0, 0.027),
+    0 4px 18px rgba(0, 0, 0, 0.04);
+
+  --font: "Inter", -apple-system, system-ui, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+
+  /* 캘린더 지오메트리 (app.js 와 일치시킬 것) */
+  --hour-px: 56px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--canvas-soft);
+  font-size: 15px;
+  line-height: 1.33;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Topbar ─────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-lg);
+  padding: var(--s-sm) var(--s-md);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  flex: none;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+
+.weeknav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+}
+
+.week-label {
+  margin-left: var(--s-xs);
+  color: var(--ink-secondary);
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.save-state {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-faint);
+  min-width: 60px;
+  text-align: right;
+}
+
+.btn-util {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 4px 12px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.btn-util:hover {
+  background: var(--canvas-soft);
+}
+.btn-util:active {
+  transform: scale(0.96);
+}
+
+/* ── Layout ─────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── 왼쪽 패널 ──────────────────────────────────────── */
+.panel {
+  border-right: 1px solid var(--hairline);
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--s-md);
+  gap: var(--s-sm);
+}
+
+.panel-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.125px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.panel-date {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.retro-input {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #dddddd;
+  border-radius: var(--r-xs);
+  padding: 6px 8px;
+  width: 100%;
+}
+.retro-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-1);
+}
+
+.btn-addtask {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.btn-addtask:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* 인라인 편집 입력 (할 일 이름 그 자리에서 작성) */
+.task-edit {
+  flex: 1;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.task-edit:focus {
+  outline: none;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 60px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  cursor: grab;
+  user-select: none;
+}
+.task:active {
+  cursor: grabbing;
+}
+.task.dragging {
+  opacity: 0.4;
+}
+.task.big3 {
+  border-color: var(--primary);
+  background: #f2f8ff;
+}
+.task.placed .task-title {
+  color: var(--ink-muted);
+}
+
+.star {
+  flex: none;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink-faint);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.star.on {
+  color: var(--primary);
+}
+
+.task-title {
+  flex: 1;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placed-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--accent-green);
+}
+
+.task-del {
+  flex: none;
+  font-size: 15px;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  padding: 0 2px;
+}
+.task:hover .task-del {
+  opacity: 1;
+}
+.task-del:hover {
+  color: var(--accent-orange);
+}
+
+.retro {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.retro-input {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ── 캘린더 ─────────────────────────────────────────── */
+.calendar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.cal-head {
+  display: grid;
+  grid-template-columns: 48px repeat(7, 1fr);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--canvas);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.dayhead {
+  padding: var(--s-xs) 6px;
+  text-align: center;
+  border-left: 1px solid var(--hairline);
+  cursor: pointer;
+}
+.dayhead .dow {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  letter-spacing: 0.1px;
+}
+.dayhead .dom {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+.dayhead.today .dom {
+  color: var(--primary);
+}
+.dayhead.active {
+  background: #f2f8ff;
+}
+.dayhead.sun .dow,
+.dayhead.sun .dom {
+  color: var(--accent-orange);
+}
+
+.cal-scroll {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.cal-body {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  padding-top: 8px; /* 첫 시간(06:00) 라벨이 안 잘리게 여백 */
+}
+
+.timegutter {
+  position: relative;
+}
+.timegutter .hour {
+  height: var(--hour-px);
+  position: relative;
+}
+.timegutter .hour span {
+  position: absolute;
+  top: -7px;
+  right: 6px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.daycols {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  position: relative;
+}
+
+.daycol {
+  position: relative;
+  border-left: 1px solid var(--hairline);
+}
+.daycol.active {
+  background: rgba(0, 117, 222, 0.03);
+}
+.daycol .hourline {
+  height: var(--hour-px);
+  border-top: 1px solid var(--hairline);
+}
+.daycol .hourline.first {
+  border-top: none;
+}
+
+/* 블록 (노션 캘린더식 연두) */
+.block {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: var(--r-sm);
+  background: var(--block-bg);
+  border: 1px solid var(--block-border);
+  padding: 3px 6px 3px 5px;
+  overflow: hidden;
+  cursor: grab;
+  font-size: 12px;
+  line-height: 1.25;
+  z-index: 2;
+}
+.block:active {
+  cursor: grabbing;
+}
+
+/* 제목 줄: 체크 동그라미 + 제목 (+ 짧은 블록은 시간까지 인라인) */
+.block .b-titleline {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.block.compact .b-titleline {
+  align-items: center;
+}
+.block .b-title {
+  font-weight: 500;
+  color: var(--ink-secondary);
+  min-width: 0;
+  flex: 1;
+  /* 길면 잘리지 말고 줄바꿈 (긴 단어도 강제로 끊음) */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* 짧은 블록은 세로 공간이 없어 한 줄 유지 */
+.block.compact .b-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.block .b-time {
+  color: var(--block-time);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.block.compact .b-time {
+  flex: none;
+}
+
+.block.done {
+  background: var(--canvas-soft);
+  border-color: var(--hairline);
+}
+.block.done .b-title {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+/* 체크 동그라미 (제목 왼쪽) */
+.block .b-check {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--block-time);
+  border-radius: var(--r-full);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--on-primary);
+  line-height: 1;
+  margin-top: 1px; /* 첫 줄 텍스트와 광학 정렬 */
+}
+.block.done .b-check {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+}
+
+.block .b-del {
+  position: absolute;
+  bottom: 1px;
+  right: 4px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  opacity: 0;
+}
+.block:hover .b-del {
+  opacity: 1;
+}
+.block .b-del:hover {
+  color: var(--accent-orange);
+}
+
+.block .b-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  cursor: ns-resize;
+  z-index: 1;
+}
+.block .b-resize.top {
+  top: 0;
+}
+.block .b-resize.bottom {
+  bottom: 0;
+}
+
+/* 드래그 중 미리보기 */
+.drop-preview {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: var(--r-sm);
+  border: 1.5px dashed var(--accent-green);
+  background: rgba(26, 174, 57, 0.12);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.daycol.drop-target {
+  background: rgba(26, 174, 57, 0.06);
+}
+
+/* 블록 이동 중: 원본은 연하게, 옮길 곳엔 찐한 초록 미리보기 */
+.block.moving {
+  opacity: 0.35;
+}
+.block.drag-ghost {
+  background: #c4e9d0;
+  border: 1.5px solid #4fae6c;
+  box-shadow: var(--shadow-1);
+  z-index: 100;
+  pointer-events: none;
+  cursor: grabbing;
+}
+.block.drag-ghost .b-title {
+  color: var(--ink);
+}
+
+/* 블록 클릭 → 시간 편집 팝오버 */
+.block-pop {
+  position: fixed;
+  z-index: 200;
+  width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.block-pop .pop-title {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.block-pop .pop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.block-pop .pop-label {
+  flex: none;
+  width: 30px;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+.block-pop .pop-start,
+.block-pop .pop-dur {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #dddddd;
+  border-radius: var(--r-xs);
+  padding: 4px 6px;
+}
+.block-pop .pop-start:focus,
+.block-pop .pop-dur:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.block-pop .pop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.block-pop .pop-chips button {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-full);
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.block-pop .pop-chips button:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+.block-pop .pop-range {
+  color: var(--block-time);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 현재 시간 빨간선 */
+.now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px solid var(--now);
+  z-index: 4;
+  pointer-events: none;
+}
+.now-line::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-full);
+  background: var(--now);
+}
+.now-label {
+  position: absolute;
+  right: 4px;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--now);
+  background: var(--canvas);
+  padding: 0 2px;
+  z-index: 6;
+  pointer-events: none;
+}

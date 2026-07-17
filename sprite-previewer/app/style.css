@@ -1,0 +1,572 @@
+/* 색상 변수 */
+:root {
+  --bg-app: #1a1e2a;
+  --bg-panel: #141720;
+  --bg-inset: #0e1018;
+
+  --border: #1e2230;
+  --border-outer: #2a2e3a;
+
+  --text-muted: #354060;
+  --text-label: #6070a0;
+  --text-value: #90a8d0;
+  --text-info-key: #354060;
+  --text-info-val: #5070a0;
+  --text-title: #c0c8d8;
+  --text-sub: #40485a;
+
+  --accent: #2d6be4;
+  --accent-light: #4d8af4;
+  --accent-bg: #1a3880;
+  --accent-text: #90b8f8;
+  --accent-border: #2d5ab0;
+
+  --grid-line: #2a3045;
+  --checker-light: #cccccc;
+  --checker-dark: #aaaaaa;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 전역 박스 모델 통일 - padding/border가 width/height에 포함되도록 */
+* {
+  box-sizing: border-box;
+}
+
+/* 창을 줄여도 레이아웃이 깨지는 대신 가로 스크롤이 생기게 함 (body의 min-width 960px과 함께 동작) */
+html {
+  overflow-x: auto;
+}
+
+/* 페이지 전체 레이아웃 - 위(헤더)/아래(캔버스+패널) 세로 배치, 다크 테마 배경 */
+body {
+  margin: 0;
+  min-width: 960px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-app);
+  font-family: var(--font-sans);
+}
+
+/* 헤더 */
+.header {
+  height: 38px;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-bottom: 0.5px solid var(--border-outer);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-red { background: #c04444; }
+.dot-orange { background: #c08030; }
+.dot-green { background: #40aa66; }
+
+.header-title {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-title);
+}
+
+.header-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+/* 전체 레이아웃 - 캔버스:패널 50:50 고정 */
+.main {
+  display: flex;
+  height: calc(100vh - 38px);
+}
+
+/* 캔버스 영역 - 위(프리뷰)/아래(Frame List) 분할 */
+.canvas-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+.preview-pane {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-resizer {
+  height: 4px;
+  flex-shrink: 0;
+  cursor: row-resize;
+  background: var(--border-outer);
+}
+.preview-resizer:hover {
+  background: var(--accent);
+}
+
+.frame-list-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px;
+}
+
+.frame-list-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.frame-thumb {
+  border-radius: 4px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.frame-thumb-active {
+  border-color: var(--accent-light);
+  box-shadow: 0 0 6px var(--accent-light);
+}
+
+.grid-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+#spriteCanvas {
+  image-rendering: pixelated;
+}
+
+.frame-counter {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  background: rgba(14, 16, 24, 0.6);
+  padding: 3px 10px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* 컨트롤 패널 - 조절/토글 두 컬럼 50:50 고정 */
+.panel {
+  flex: 1;
+  display: flex;
+  background: var(--bg-panel);
+}
+
+.panel-col {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+.panel-col-adjust {
+  border-right: 0.5px solid var(--border-outer);
+}
+
+.panel-section {
+  padding: 18px 20px;
+  border-bottom: 0.5px solid var(--border);
+}
+.panel-section:last-child {
+  border-bottom: none;
+}
+
+/* 모드 전환 시 접히는 영역 (Frame Size / Row) */
+.collapsible {
+  max-height: 200px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.18s ease, opacity 0.15s ease, margin 0.18s ease;
+}
+.collapsible.collapsed {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+  pointer-events: none;
+}
+
+.section-label {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* 업로드 버튼 */
+.upload-btn {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* 공통 버튼 - 패널 전체에서 쓰는 기본 버튼(.btn)과 강조용(.btn-primary) 2종 */
+.btn {
+  border: 0.5px solid #2a3050;
+  border-radius: 5px;
+  color: #5068a0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 9px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+.btn-primary {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  border: 0.5px solid var(--accent-border);
+}
+.btn-primary:hover {
+  border-color: var(--accent-light);
+  color: var(--accent-light);
+}
+
+/* sheet info 박스 */
+.sheet-info {
+  background: var(--bg-inset);
+  border-radius: 5px;
+  padding: 12px 16px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.info-key {
+  color: var(--text-info-key);
+}
+.info-val {
+  color: var(--text-info-val);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 컨트롤 한 줄 (슬라이더 + 숫자 input) */
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ctrl-row:last-child {
+  margin-bottom: 0;
+}
+.ctrl-row .btn {
+  flex: 1;
+}
+
+.current-frame-row {
+  justify-content: space-between;
+}
+
+.ctrl-label {
+  flex: 0 0 74px;
+  font-size: 13px;
+  color: var(--text-label);
+}
+
+.ctrl-val {
+  flex: 0 0 66px;
+  width: 66px;
+  background: var(--bg-inset);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-value);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.ctrl-val:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* 슬라이더 커스텀 스타일 */
+.slider {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right,
+    var(--accent) 0%, var(--accent) var(--val, 0%),
+    var(--border) var(--val, 0%), var(--border) 100%);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+  cursor: pointer;
+}
+.slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-light);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+  cursor: pointer;
+}
+.slider::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+/* 클립 탭 — Idle/Walk/Attack처럼 자주 전환하는 구간을 저장해두고 빠르게 전환 */
+.clip-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.clip-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-inset);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--text-label);
+  cursor: pointer;
+}
+.clip-tab:hover {
+  border-color: var(--accent);
+}
+.clip-tab-active {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+.clip-tab-delete {
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.6;
+}
+.clip-tab-delete:hover {
+  opacity: 1;
+}
+
+/* 재생 버튼 */
+.playback-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  margin-bottom: 14px;
+  height: 36px;
+}
+.playback-controls .btn {
+  flex: 1;
+  height: 100%;
+  padding: 0 8px;
+}
+
+/* Effects 패널의 Outline/Tint 색상 선택 - 네이티브 input[type=color]를 정사각형 스와치 버튼처럼 보이게 */
+.color-input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0.5px solid #2a3050;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Export Image(효과 적용된 시트 PNG 다운로드) 버튼 - export-controls 안에서 다른 버튼들과 같은 폭을 유지 */
+.export-image-btn {
+  margin-top: 4px;
+}
+
+.export-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.export-controls .btn {
+  width: 100%;
+}
+#exportJsonBtn {
+  color: #5878b8;
+}
+
+/* Export 기록 — 여러 번 export한 값을 패널 안에 모아서 보여줌 */
+.export-history-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.export-history-item {
+  background: var(--bg-inset);
+  border-radius: 4px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.export-history-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-info-val);
+}
+.export-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.export-history-copy-btn,
+.export-history-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  font-size: 13px;
+  color: #2d4878;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.export-history-copy-btn:hover,
+.export-history-delete-btn:hover {
+  color: var(--accent-light);
+  background: var(--bg-app);
+}
+.export-history-delete-btn {
+  font-size: 16px;
+  line-height: 1;
+}
+.copy-all-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* 프리셋 */
+.preset-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preset-item {
+  background: var(--bg-inset);
+  border-radius: 4px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.preset-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-info-val);
+}
+
+.preset-load-tag {
+  font-size: 12px;
+  color: #2d4878;
+}
+
+.preset-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.preset-move-btn,
+.preset-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  font-size: 13px;
+  color: #2d4878;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.preset-move-btn:hover,
+.preset-delete-btn:hover {
+  color: var(--accent-light);
+  background: var(--bg-app);
+}
+.preset-move-disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.preset-delete-btn {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.preset-hidden-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px 10px;
+}
+.preset-hidden-hint:hover {
+  color: var(--text-label);
+}
+
+.preset-item-disabled {
+  opacity: 0.4;
+  cursor: default;
+}

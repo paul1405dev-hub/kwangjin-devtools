@@ -1,0 +1,14 @@
+{
+  "name": "timebox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "자기 소유 타임박싱 도구 — 계획/회고를 SecondBrain에 마크다운으로 저장",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "gray-matter": "^4.0.3"
+  }
+}

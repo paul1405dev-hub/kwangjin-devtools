@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprite Previewer</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <span class="dot dot-red"></span>
+      <span class="dot dot-orange"></span>
+      <span class="dot dot-green"></span>
+      <span class="header-title">Sprite Previewer</span>
+    </div>
+    <div class="header-right">
+      <span id="fileNameLabel" class="header-sub">no file loaded</span>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <div class="canvas-area" id="canvasArea">
+
+      <div class="preview-pane" id="previewPane">
+        <canvas id="gridCanvas" class="grid-canvas"></canvas>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="spriteCanvas" width="192" height="192"></canvas>
+        </div>
+
+        <div class="frame-counter" id="frameCounter">frame 0 / 0</div>
+      </div>
+
+      <div class="preview-resizer" id="previewResizer"></div>
+
+      <div class="frame-list-pane" id="frameListPane">
+        <h3 class="section-label">Frame List</h3>
+        <div class="frame-list-grid" id="frameListGrid"></div>
+      </div>
+
+    </div>
+
+    <div class="panel" id="panel">
+
+      <div class="panel-col panel-col-adjust" id="panelAdjustCol">
+
+        <section class="panel-section">
+          <h3 class="section-label">Source</h3>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+          <button class="btn upload-btn" id="uploadBtn">Upload Sprite Sheet</button>
+
+          <div class="sheet-info">
+            <div class="info-row">
+              <span class="info-key">Sheet</span>
+              <span class="info-val" id="infoSheet">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Columns</span>
+              <span class="info-val" id="infoColumns">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Rows</span>
+              <span class="info-val" id="infoRows">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Total</span>
+              <span class="info-val" id="infoTotal">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section collapsible" id="frameSizeSection">
+          <h3 class="section-label">Frame Size</h3>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="frameWidthRange">Width</label>
+            <input type="range" id="frameWidthRange" class="slider" min="8" max="256" step="1" value="48">
+            <input type="number" id="frameWidthNum" class="ctrl-val" min="8" max="256" step="1" value="48">
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="frameHeightRange">Height</label>
+            <input type="range" id="frameHeightRange" class="slider" min="8" max="256" step="1" value="48">
+            <input type="number" id="frameHeightNum" class="ctrl-val" min="8" max="256" step="1" value="48">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Animation</h3>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="fpsRange">FPS</label>
+            <input type="range" id="fpsRange" class="slider" min="1" max="60" step="1" value="12">
+            <input type="number" id="fpsNum" class="ctrl-val" min="1" max="60" step="1" value="12">
+          </div>
+
+          <div class="ctrl-row collapsible" id="rowIndexRow">
+            <label class="ctrl-label" for="rowIndexRange">Row</label>
+            <input type="range" id="rowIndexRange" class="slider" min="0" max="0" step="1" value="0">
+            <input type="number" id="rowIndexNum" class="ctrl-val" min="0" max="0" step="1" value="0">
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="startFrameRange">Start Frame</label>
+            <input type="range" id="startFrameRange" class="slider" min="0" max="0" step="1" value="0">
+            <input type="number" id="startFrameNum" class="ctrl-val" min="0" max="0" step="1" value="0">
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="frameCountRange">Frame Count</label>
+            <input type="range" id="frameCountRange" class="slider" min="1" max="1" step="1" value="1">
+            <input type="number" id="frameCountNum" class="ctrl-val" min="1" max="1" step="1" value="1">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Display</h3>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="scaleRange">Scale</label>
+            <input type="range" id="scaleRange" class="slider" min="0.5" max="8" step="0.5" value="2">
+            <input type="number" id="scaleNum" class="ctrl-val" min="0.5" max="8" step="0.5" value="2">
+          </div>
+        </section>
+
+      </div>
+
+      <div class="panel-col panel-col-actions" id="panelActionsCol">
+
+        <section class="panel-section">
+          <h3 class="section-label">Clips</h3>
+          <div class="clip-tabs" id="clipTabs"></div>
+          <button class="btn" id="addClipBtn">+ Add Clip</button>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Playback</h3>
+
+          <div class="ctrl-row current-frame-row">
+            <label class="ctrl-label">Frame Index</label>
+            <span class="ctrl-val" id="currentFrameVal">0</span>
+          </div>
+
+          <div class="playback-controls">
+            <button class="btn" id="prevBtn">⏮ Prev</button>
+            <button class="btn btn-primary" id="playPauseBtn">▶ Play</button>
+            <button class="btn" id="nextBtn">Next ⏭</button>
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label">Onion Skin</label>
+            <button class="btn" id="onionSkinBtn">Off</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Effects</h3>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label">Outline</label>
+            <button class="btn" id="outlineToggleBtn">Off</button>
+            <input type="color" id="outlineColorInput" class="color-input" value="#ff0000">
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="outlineWidthRange">Width</label>
+            <input type="range" id="outlineWidthRange" class="slider" min="1" max="10" step="1" value="5">
+            <input type="number" id="outlineWidthNum" class="ctrl-val" min="1" max="10" step="1" value="5">
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="outlinePrecisionRange">Precision</label>
+            <input type="range" id="outlinePrecisionRange" class="slider" min="4" max="32" step="4" value="16">
+            <input type="number" id="outlinePrecisionNum" class="ctrl-val" min="4" max="32" step="4" value="16">
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label">Tint</label>
+            <button class="btn" id="tintToggleBtn">Off</button>
+            <input type="color" id="tintColorInput" class="color-input" value="#ff8000">
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="tintIntensityRange">Intensity</label>
+            <input type="range" id="tintIntensityRange" class="slider" min="0" max="1" step="0.05" value="0.4">
+            <input type="number" id="tintIntensityNum" class="ctrl-val" min="0" max="1" step="0.05" value="0.4">
+          </div>
+
+          <div class="ctrl-row">
+            <label class="ctrl-label">Blur</label>
+            <button class="btn" id="blurToggleBtn">Off</button>
+          </div>
+          <div class="ctrl-row">
+            <label class="ctrl-label" for="blurRadiusRange">Radius</label>
+            <input type="range" id="blurRadiusRange" class="slider" min="0" max="10" step="1" value="4">
+            <input type="number" id="blurRadiusNum" class="ctrl-val" min="0" max="10" step="1" value="4">
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Export</h3>
+          <div class="export-controls">
+            <button class="btn" id="exportJsonBtn">Export JSON</button>
+            <button class="btn btn-primary" id="copyCodeBtn">Copy Code</button>
+            <button class="btn btn-primary export-image-btn" id="exportImageBtn">Export Image (Sheet)</button>
+          </div>
+          <ul class="export-history-list" id="exportHistoryList"></ul>
+          <button class="btn copy-all-btn" id="copyAllExportBtn" hidden>Copy All</button>
+        </section>
+
+        <section class="panel-section">
+          <h3 class="section-label">Presets</h3>
+          <button class="btn btn-primary" id="savePresetBtn">+ Save Preset</button>
+          <ul class="preset-list" id="presetList"></ul>
+        </section>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
